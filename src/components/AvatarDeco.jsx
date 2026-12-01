@@ -20,7 +20,7 @@ import redHoodPng from '../assets/deco/red-hood.png'
 // 프로필 사진에 가려진 채 옆으로 삐져나와 딱 맞게 보인다. 새싹·홍조·뿔·리본·고깔모자·체리 콕·
 // 나비넥타이·막대사탕·동그리 안경은 "앞" 레이어(front).
 
-export const DECO_HEAD = ['deco-sprout', 'deco-jaguar', 'deco-wolf', 'deco-angel-ring', 'deco-tomato', 'deco-bunny', 'deco-bear', 'deco-angel-wing', 'deco-devil-wing', 'deco-devil-horn', 'deco-kitty-ribbon', 'deco-party-hat', 'deco-cherry-cream', 'deco-red-hood', 'deco-pinwheel', 'deco-santa']
+export const DECO_HEAD = ['deco-sprout', 'deco-jaguar', 'deco-wolf', 'deco-angel-ring', 'deco-tomato', 'deco-bunny', 'deco-bear', 'deco-angel-wing', 'deco-devil-wing', 'deco-devil-horn', 'deco-kitty-ribbon', 'deco-party-hat', 'deco-cherry-cream', 'deco-red-hood', 'deco-pinwheel', 'deco-santa', 'deco-rudolph', 'deco-snow-duck']
 export const DECO_FACE = ['deco-blush', 'deco-anger', 'deco-pixel-shades', 'deco-alien-shades', 'deco-bandage', 'deco-gum', 'deco-heart-shades', 'deco-bow-tie', 'deco-chupa-chups', 'deco-korea', 'deco-red-nose']
 export const DECO_IDS = [...DECO_HEAD, ...DECO_FACE]
 export const decoSlot = (id) => (DECO_FACE.includes(id) ? 'face' : DECO_HEAD.includes(id) ? 'head' : null)
@@ -257,6 +257,106 @@ function RedNose() {
       <circle cx="50" cy="55" r="11.2" fill="url(#avdNose)" />
       <ellipse cx="45.6" cy="50.4" rx="4.4" ry="3" fill="url(#avdNoseHi)"
         transform="rotate(-30 45.6 50.4)" />
+    </g>
+  )
+}
+
+// 루돌프 뿔(머리 유형): 뒤(back) 레이어, 좌우로 갈라진 사슴뿔 + 옆으로 뻗은 사슴 귀.
+// 동물 귀처럼 좌우 분리 조정(SPLIT_ANCHOR)이 되며, 뒤 레이어라 뿔·귀의 뿌리는 사진 뒤로
+// 숨는다. 왼쪽 반쪽만 그리고 오른쪽은 x=50 기준 미러. 뿔은 굵은 짙은 갈색 선 위에 가는
+// 밝은 선을 겹쳐 둥근 입체감을 냈다.
+const RUDOLPH_ANTLER_D = 'M35 8 C33 -2 30 -11 24 -22 M30 -8 C33 -12 36 -15 39 -20 M26.5 -16 C29 -21 30.5 -25 31 -29 M27.5 -13 C22 -15 17 -16 12 -20'
+function Rudolph({ tf, pickable }) {
+  const half = (
+    <>
+      <path d={RUDOLPH_ANTLER_D} fill="none" stroke="#7a4b24" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={RUDOLPH_ANTLER_D} fill="none" stroke="#b07a45" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M24 28.5 C14 30.5 0 26.5 -9.5 15 C1 9.5 14.5 11.5 24 19 Z" fill="#9a6b3f" />
+      <path d="M19 25.2 C10.5 26.4 1 23.2 -5.2 16.4 C2.5 13.6 11.5 15.2 19 20.4 Z" fill="#e9b7a0" />
+    </>
+  )
+  const t = tf || DECO_TF0
+  return (
+    <>
+      <g transform={tfAt(SPLIT_ANCHOR['deco-rudolph'].l, t.left)} {...sideProps(pickable, 'l')}>{half}</g>
+      <g transform={tfAt(SPLIT_ANCHOR['deco-rudolph'].r, t.right)} {...sideProps(pickable, 'r')}>
+        <g transform="translate(100,0) scale(-1,1)">{half}</g>
+      </g>
+    </>
+  )
+}
+
+// 눈 오리(머리 유형): 앞(front) 레이어, 머리 위 정중앙에 걸터앉은 눈오리(오리 틀로 찍은
+// 눈 뭉치). 흰 몸통에 아래쪽으로 갈수록 푸르스름한 그늘을 줘 눈덩이 느낌을 냈고, 몸통
+// 아랫부분은 머리 윤곽에 살짝 겹쳐 앉은 것처럼 보이게 했다.
+function SnowDuck() {
+  return (
+    <g>
+      <defs>
+        <linearGradient id="avdSnow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="65%" stopColor="#f6f9fd" />
+          <stop offset="100%" stopColor="#d9e4f1" />
+        </linearGradient>
+      </defs>
+      <path d="M32.5 -12.5 C35.5 -9.5 36 -6.5 35.8 -3 C35.3 3 41 6.2 48 6.2 C55 6.2 60 3 60 -2 C60 -5 58 -6.5 55 -6.5 C51 -6.5 46 -6 41.5 -7.5 C38.5 -8.5 35 -10 32.5 -12.5 Z"
+        fill="url(#avdSnow)" stroke="#d3ddea" strokeWidth="0.6" strokeLinejoin="round" />
+      <circle cx="57.5" cy="-11.5" r="6.6" fill="url(#avdSnow)" stroke="#d3ddea" strokeWidth="0.6" />
+      <path d="M41.5 -2.5 C44.5 0.8 49.5 1.4 53 -1.4" fill="none" stroke="#cbd7e6" strokeWidth="0.9" strokeLinecap="round" />
+      <ellipse cx="64.8" cy="-10.6" rx="3.3" ry="1.7" fill="#ff9f2e" />
+      <path d="M61.8 -10.4 L68 -10.4" stroke="#e07f12" strokeWidth="0.5" strokeLinecap="round" />
+      <circle cx="59.6" cy="-13.4" r="0.95" fill="#2a2a33" />
+      <ellipse cx="58.6" cy="-9.6" rx="1.4" ry="0.8" fill="#ffb3c1" fillOpacity="0.7" />
+      <circle cx="44" cy="-4.5" r="0.45" fill="#dbe4f0" />
+      <circle cx="51.5" cy="2.5" r="0.4" fill="#dbe4f0" />
+      <circle cx="55.2" cy="-15.4" r="0.4" fill="#e3ebf4" />
+    </g>
+  )
+}
+
+// 전구(테두리 유형): 사진 테두리를 따라 늘어진 전선 + 바깥쪽을 향해 매달린 알록달록한
+// 크리스마스 전구. 전구마다 다른 박자로 밝아졌다 어두워지고(.avd-bulb) 뒤의 빛무리가
+// 퍼졌다 옅어진다(.avd-bulb-glow). 빛무리는 흐림 필터 없이 투명해지는 그라데이션이라 가볍다.
+const BULB_COLORS = ['#ff4a4a', '#ffd23f', '#3ccf6e', '#4aa8ff', '#ff6fd0']
+const BULB_N = 14, BULB_R = 51, BULB_WIRE_SAG = 53.6
+const BULBS = Array.from({ length: BULB_N }, (_, i) => {
+  const a = (i / BULB_N) * 360 - 90
+  const rad = (a * Math.PI) / 180
+  return {
+    x: 50 + BULB_R * Math.cos(rad), y: 50 + BULB_R * Math.sin(rad), a,
+    c: i % BULB_COLORS.length,
+    d: -((i * 0.53) % 1.5).toFixed(2), dur: (1.3 + (i % 3) * 0.2).toFixed(1),
+  }
+})
+const BULB_WIRE_D = BULBS.map((b, i) => {
+  const n = BULBS[(i + 1) % BULB_N]
+  const mid = ((b.a + 360 / BULB_N / 2) * Math.PI) / 180
+  const cx = 50 + BULB_WIRE_SAG * Math.cos(mid), cy = 50 + BULB_WIRE_SAG * Math.sin(mid)
+  return `${i === 0 ? `M${b.x.toFixed(2)} ${b.y.toFixed(2)} ` : ''}Q${cx.toFixed(2)} ${cy.toFixed(2)} ${n.x.toFixed(2)} ${n.y.toFixed(2)}`
+}).join(' ')
+function Bulbs() {
+  return (
+    <g>
+      <defs>
+        {BULB_COLORS.map((c, i) => (
+          <radialGradient key={i} id={`avdBulbGlow${i}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={c} stopOpacity="0.85" />
+            <stop offset="100%" stopColor={c} stopOpacity="0" />
+          </radialGradient>
+        ))}
+      </defs>
+      <path d={BULB_WIRE_D} fill="none" stroke="#2f6b3a" strokeWidth="0.9" strokeLinecap="round" />
+      {BULBS.map((b, i) => {
+        const anim = { animationDelay: `${b.d}s`, animationDuration: `${b.dur}s` }
+        return (
+          <g key={i} transform={`translate(${b.x.toFixed(2)} ${b.y.toFixed(2)}) rotate(${(b.a - 90).toFixed(2)})`}>
+            <circle className="avd-bulb-glow" style={anim} cx="0" cy="5.4" r="6" fill={`url(#avdBulbGlow${b.c})`} />
+            <rect x="-1.3" y="-0.4" width="2.6" height="2.6" rx="0.5" fill="#2f6b3a" />
+            <ellipse className="avd-bulb" style={anim} cx="0" cy="5.2" rx="2.2" ry="3.1" fill={BULB_COLORS[b.c]} />
+            <ellipse cx="-0.8" cy="4.1" rx="0.55" ry="1" fill="#ffffff" fillOpacity="0.75" />
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -846,6 +946,9 @@ const PREVIEW_VB = {
   'deco-pinwheel': '36 -17 28 27',
   'deco-santa': '17 -23 78 44',
   'deco-red-nose': '30 35 40 40',
+  'deco-rudolph': '-12 -32 124 63',
+  'deco-snow-duck': '29 -21 42 30',
+  'deco-bulb': '-11 -11 122 122',
 }
 // 미리보기 전용 뷰박스 오버라이드. PREVIEW_VB 를 직접 바꾸면 decoAnchor(실제 아바타
 // 조정 기준점)까지 같이 틀어지므로, 천사/악마 날개처럼 "미리보기에서만" 좁혀 보이게 할
@@ -902,6 +1005,7 @@ const SPLIT_ANCHOR = {
   'deco-bear':       { l: [17.49, 9.97], r: [82.51, 9.97] },
   'deco-devil-horn': { l: [21.78, 9.37], r: [78.22, 9.37] },
   'deco-blush':      { l: [19, 64], r: [81, 64] },
+  'deco-rudolph':    { l: [15, -1], r: [85, -1] },
   'deco-angel-wing': { l: [-5.19, 62.13], r: [105.19, 62.13] },
   'deco-devil-wing': { l: [-4.11, 61.75], r: [104.11, 61.75] },
 }
@@ -950,6 +1054,9 @@ export function DecoPreview({ id }) {
       {id === 'deco-convex-lens' && <ConvexLensPreview />}
       {id === 'deco-santa' && <SantaHat />}
       {id === 'deco-red-nose' && <RedNose />}
+      {id === 'deco-rudolph' && <Rudolph />}
+      {id === 'deco-snow-duck' && <SnowDuck />}
+      {id === 'deco-bulb' && <Bulbs />}
     </svg>
   )
 }
@@ -966,14 +1073,15 @@ const ART = {
   'deco-party-hat': PartyHat, 'deco-chupa-chups': ChupaChups, 'deco-cherry-cream': CherryCream,
   'deco-red-hood': RedHood, 'deco-heart-beam': HeartBeam, 'deco-pinwheel': Pinwheel,
   'deco-santa': SantaHat, 'deco-red-nose': RedNose,
+  'deco-rudolph': Rudolph, 'deco-snow-duck': SnowDuck, 'deco-bulb': Bulbs,
 }
 // 테두리(원형 테두리) 유형: 아바타의 흰 테두리를 대체. 기본은 다른 꾸미기보다 뒤에 그려지되
 // (후광), FRONTMOST_IDS 에 있으면(비눗방울) 예외적으로 항상 맨 앞에 그려진다.
-export const BORDER_IDS = new Set(['deco-halo', 'deco-bubble', 'deco-red-hood', 'deco-heart-beam'])
+export const BORDER_IDS = new Set(['deco-halo', 'deco-bubble', 'deco-red-hood', 'deco-heart-beam', 'deco-bulb'])
 export const hasBorderDeco = (deco) => decoItems(deco).some((d) => BORDER_IDS.has(d.id))
 const FRONTMOST_IDS = new Set(['deco-bubble'])
-// 뒤(back) 레이어로 그릴 아이템(귀 + 날개 + 후광 + 빨간 모자 + 하트 빔) — 나머지는 앞(front). 아트 종류로 결정.
-const BACK_IDS = new Set(['deco-jaguar', 'deco-wolf', 'deco-halo', 'deco-bunny', 'deco-bear', 'deco-angel-wing', 'deco-devil-wing', 'deco-red-hood', 'deco-heart-beam'])
+// 뒤(back) 레이어로 그릴 아이템(귀 + 날개 + 후광 + 빨간 모자 + 하트 빔 + 루돌프 뿔) — 나머지는 앞(front). 아트 종류로 결정.
+const BACK_IDS = new Set(['deco-jaguar', 'deco-wolf', 'deco-halo', 'deco-bunny', 'deco-bear', 'deco-angel-wing', 'deco-devil-wing', 'deco-red-hood', 'deco-heart-beam', 'deco-rudolph'])
 
 // "효과" 유형: 다른 꾸미기처럼 아바타 위에 아트를 겹쳐 그리는 게 아니라, 사진 자체에 CSS
 // 효과(filter/transform/mask)를 입힌다 — 그래서 ART 맵에는 없고(AvatarDeco 는 자동으로
