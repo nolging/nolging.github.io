@@ -1803,7 +1803,7 @@ button.mention-chip:active { opacity: .6; }
 @keyframes avd-gum { 0%, 100% { transform: scale(.55); } 50% { transform: scale(1.15); } }
 /* 루돌프 코: 코(빨간 원)는 고정, 뒤의 붉은 빛무리만 퍼졌다 옅어지며 반짝인다. */
 .avd-nose-glow { animation: avd-nose-glow 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes avd-nose-glow { 0%, 100% { opacity: .45; transform: scale(.82); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes avd-nose-glow { 0%, 100% { opacity: .65; transform: scale(.93); } 50% { opacity: 1; transform: scale(1.02); } }
 @media (prefers-reduced-motion: reduce) { .avd-nose-glow { animation: none; opacity: .75; } }
 /* 토깽이: 가끔 귀가 살짝 접혔다(높이 축소) 톡 펴지는 "쫑긋" 모션. 밑변(프로필 사진에 붙은
    자리)은 고정, 윗부분만 오르내리게 transform-origin 을 밑변 가운데로 둔다. */
