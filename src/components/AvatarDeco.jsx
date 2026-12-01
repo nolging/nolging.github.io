@@ -20,8 +20,8 @@ import redHoodPng from '../assets/deco/red-hood.png'
 // 프로필 사진에 가려진 채 옆으로 삐져나와 딱 맞게 보인다. 새싹·홍조·뿔·리본·고깔모자·체리 콕·
 // 나비넥타이·막대사탕·동그리 안경은 "앞" 레이어(front).
 
-export const DECO_HEAD = ['deco-sprout', 'deco-jaguar', 'deco-wolf', 'deco-angel-ring', 'deco-tomato', 'deco-bunny', 'deco-bear', 'deco-angel-wing', 'deco-devil-wing', 'deco-devil-horn', 'deco-kitty-ribbon', 'deco-party-hat', 'deco-cherry-cream', 'deco-red-hood', 'deco-pinwheel']
-export const DECO_FACE = ['deco-blush', 'deco-anger', 'deco-pixel-shades', 'deco-alien-shades', 'deco-bandage', 'deco-gum', 'deco-heart-shades', 'deco-bow-tie', 'deco-chupa-chups', 'deco-korea']
+export const DECO_HEAD = ['deco-sprout', 'deco-jaguar', 'deco-wolf', 'deco-angel-ring', 'deco-tomato', 'deco-bunny', 'deco-bear', 'deco-angel-wing', 'deco-devil-wing', 'deco-devil-horn', 'deco-kitty-ribbon', 'deco-party-hat', 'deco-cherry-cream', 'deco-red-hood', 'deco-pinwheel', 'deco-santa']
+export const DECO_FACE = ['deco-blush', 'deco-anger', 'deco-pixel-shades', 'deco-alien-shades', 'deco-bandage', 'deco-gum', 'deco-heart-shades', 'deco-bow-tie', 'deco-chupa-chups', 'deco-korea', 'deco-red-nose']
 export const DECO_IDS = [...DECO_HEAD, ...DECO_FACE]
 export const decoSlot = (id) => (DECO_FACE.includes(id) ? 'face' : DECO_HEAD.includes(id) ? 'head' : null)
 
@@ -202,6 +202,60 @@ function BowTie() {
 // 기존 벡터 버전이 차지하던 자리를 그대로 재현해 다른 꾸미기와 배치가 어긋나지 않는다.
 function PartyHat() {
   return <image href={partyHatPng} x="40.5" y="-18" width="19" height="23.6" preserveAspectRatio="xMidYMid meet" />
+}
+
+// 산타 모자(머리 유형): 앞(front) 레이어, 머리 위에 얹혀 끝이 오른쪽으로 접혀 내려온 빨간
+// 모자 + 흰 털 테두리 + 끝의 방울. 테두리는 머리 곡선을 따라 가운데가 위로 휘게 그렸다.
+// 흰 부분엔 연한 외곽선을 둘러 흰 배경(상점 썸네일)·밝은 사진 위에서도 묻히지 않게 했다.
+function SantaHat() {
+  return (
+    <g>
+      <defs>
+        <linearGradient id="avdSantaRed" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f0393f" />
+          <stop offset="100%" stopColor="#b8141d" />
+        </linearGradient>
+      </defs>
+      <path d="M24 10 C25 -6 37 -20 55 -21 C68 -21.6 79 -15 86 -3 C80 -7.5 73 -9 67 -7 C72 -1 75 4 76 10 Z"
+        fill="url(#avdSantaRed)" />
+      <path d="M33 -6 C39 -14 47 -17.5 55 -18" fill="none" stroke="#ff7a7a" strokeOpacity="0.55"
+        strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M19 10.5 Q50 -3 81 10.5 L81 15 Q81 19 77 19 Q50 7 23 19 Q19 19 19 15 Z" fill="#fbfaf8"
+        stroke="#d9d4e1" strokeWidth="0.7" />
+      <path d="M21 17.4 Q50 5.6 79 17.4" fill="none" stroke="#e3dfe8" strokeWidth="1.3" strokeLinecap="round" />
+      <circle cx="86" cy="-3" r="6.2" fill="#fbfaf8" stroke="#d9d4e1" strokeWidth="0.7" />
+      <circle cx="87.6" cy="-1.4" r="3.6" fill="#e9e6ee" opacity="0.6" />
+    </g>
+  )
+}
+
+// 루돌프 코(얼굴 유형): 앞(front) 레이어, 사진 한가운데(코 위치)의 빨간 원 + 작은 흰 하이라이트.
+// 코 뒤의 붉은 빛무리가 커졌다 옅어지며 반짝이고(.avd-nose-glow), 코 자체도 박자에 맞춰
+// 살짝 부푼다(.avd-nose). 빛무리는 흐림 필터 대신 가장자리가 투명해지는 그라데이션으로
+// 그려 아바타가 많은 화면에서도 가볍다.
+function RedNose() {
+  return (
+    <g>
+      <defs>
+        <radialGradient id="avdNoseGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ff4b4b" stopOpacity="0.75" />
+          <stop offset="55%" stopColor="#ff3b3b" stopOpacity="0.3" />
+          <stop offset="100%" stopColor="#ff3b3b" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="avdNose" cx="38%" cy="34%" r="70%">
+          <stop offset="0%" stopColor="#ff6a6a" />
+          <stop offset="60%" stopColor="#e5161f" />
+          <stop offset="100%" stopColor="#a80c14" />
+        </radialGradient>
+      </defs>
+      <circle className="avd-nose-glow" cx="50" cy="55" r="11" fill="url(#avdNoseGlow)" />
+      <g className="avd-nose">
+        <circle cx="50" cy="55" r="5.6" fill="url(#avdNose)" />
+        <ellipse cx="47.9" cy="52.8" rx="1.7" ry="1.15" fill="#ffffff" fillOpacity="0.9"
+          transform="rotate(-30 47.9 52.8)" />
+      </g>
+    </g>
+  )
 }
 
 // 츄파춥스(얼굴 유형): 앞(front) 레이어, 입가에 문 막대사탕 — 사탕 머리는 입에 가려지고
@@ -787,6 +841,8 @@ const PREVIEW_VB = {
   'deco-red-hood': '-10 -11 120 131',
   'deco-heart-beam': '-40 -36 180 180',
   'deco-pinwheel': '36 -17 28 27',
+  'deco-santa': '17 -23 78 44',
+  'deco-red-nose': '38 43 24 24',
 }
 // 미리보기 전용 뷰박스 오버라이드. PREVIEW_VB 를 직접 바꾸면 decoAnchor(실제 아바타
 // 조정 기준점)까지 같이 틀어지므로, 천사/악마 날개처럼 "미리보기에서만" 좁혀 보이게 할
@@ -889,6 +945,8 @@ export function DecoPreview({ id }) {
       {id === 'deco-heart-beam' && <HeartBeam />}
       {id === 'deco-pinwheel' && <Pinwheel />}
       {id === 'deco-convex-lens' && <ConvexLensPreview />}
+      {id === 'deco-santa' && <SantaHat />}
+      {id === 'deco-red-nose' && <RedNose />}
     </svg>
   )
 }
@@ -904,6 +962,7 @@ const ART = {
   'deco-devil-horn': DevilHorn, 'deco-kitty-ribbon': KittyRibbon, 'deco-bow-tie': BowTie,
   'deco-party-hat': PartyHat, 'deco-chupa-chups': ChupaChups, 'deco-cherry-cream': CherryCream,
   'deco-red-hood': RedHood, 'deco-heart-beam': HeartBeam, 'deco-pinwheel': Pinwheel,
+  'deco-santa': SantaHat, 'deco-red-nose': RedNose,
 }
 // 테두리(원형 테두리) 유형: 아바타의 흰 테두리를 대체. 기본은 다른 꾸미기보다 뒤에 그려지되
 // (후광), FRONTMOST_IDS 에 있으면(비눗방울) 예외적으로 항상 맨 앞에 그려진다.
