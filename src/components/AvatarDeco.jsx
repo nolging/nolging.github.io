@@ -229,17 +229,17 @@ function SantaHat() {
   )
 }
 
-// 루돌프 코(얼굴 유형): 앞(front) 레이어, 사진 한가운데(코 위치)의 빨간 원 + 작은 흰 하이라이트.
-// 코 뒤의 붉은 빛무리가 커졌다 옅어지며 반짝이고(.avd-nose-glow), 코 자체도 박자에 맞춰
-// 살짝 부푼다(.avd-nose). 빛무리는 흐림 필터 대신 가장자리가 투명해지는 그라데이션으로
-// 그려 아바타가 많은 화면에서도 가볍다.
+// 루돌프 코(얼굴 유형): 앞(front) 레이어, 사진 한가운데(코 위치)의 빨간 원 + 흰 하이라이트.
+// 코(빨간 원)는 크기 고정이고, 뒤의 붉은 빛무리만 퍼졌다 옅어지며 반짝인다(.avd-nose-glow).
+// 하이라이트는 가장자리로 갈수록 투명해지는 그라데이션이라 경계 없이 자연스럽게 사라진다.
+// 빛무리도 흐림 필터 대신 투명해지는 그라데이션으로 그려 아바타가 많은 화면에서도 가볍다.
 function RedNose() {
   return (
     <g>
       <defs>
         <radialGradient id="avdNoseGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ff4b4b" stopOpacity="0.75" />
-          <stop offset="55%" stopColor="#ff3b3b" stopOpacity="0.3" />
+          <stop offset="0%" stopColor="#ff4b4b" stopOpacity="0.85" />
+          <stop offset="65%" stopColor="#ff3b3b" stopOpacity="0.55" />
           <stop offset="100%" stopColor="#ff3b3b" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="avdNose" cx="38%" cy="34%" r="70%">
@@ -247,13 +247,16 @@ function RedNose() {
           <stop offset="60%" stopColor="#e5161f" />
           <stop offset="100%" stopColor="#a80c14" />
         </radialGradient>
+        <radialGradient id="avdNoseHi" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="40%" stopColor="#ffffff" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <circle className="avd-nose-glow" cx="50" cy="55" r="11" fill="url(#avdNoseGlow)" />
-      <g className="avd-nose">
-        <circle cx="50" cy="55" r="5.6" fill="url(#avdNose)" />
-        <ellipse cx="47.9" cy="52.8" rx="1.7" ry="1.15" fill="#ffffff" fillOpacity="0.9"
-          transform="rotate(-30 47.9 52.8)" />
-      </g>
+      <circle className="avd-nose-glow" cx="50" cy="55" r="18" fill="url(#avdNoseGlow)" />
+      <circle cx="50" cy="55" r="11.2" fill="url(#avdNose)" />
+      <ellipse cx="45.6" cy="50.4" rx="4.4" ry="3" fill="url(#avdNoseHi)"
+        transform="rotate(-30 45.6 50.4)" />
     </g>
   )
 }
@@ -842,7 +845,7 @@ const PREVIEW_VB = {
   'deco-heart-beam': '-40 -36 180 180',
   'deco-pinwheel': '36 -17 28 27',
   'deco-santa': '17 -23 78 44',
-  'deco-red-nose': '38 43 24 24',
+  'deco-red-nose': '30 35 40 40',
 }
 // 미리보기 전용 뷰박스 오버라이드. PREVIEW_VB 를 직접 바꾸면 decoAnchor(실제 아바타
 // 조정 기준점)까지 같이 틀어지므로, 천사/악마 날개처럼 "미리보기에서만" 좁혀 보이게 할
