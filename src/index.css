@@ -1801,6 +1801,12 @@ button.mention-chip:active { opacity: .6; }
    (ease-in-out 계열은 양 끝 기울기가 0 → 그 지점에서 잠깐 멈춘 것처럼 보인다) */
 .avd-gum { animation: avd-gum 3.4s cubic-bezier(.3, .15, .7, .85) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes avd-gum { 0%, 100% { transform: scale(.55); } 50% { transform: scale(1.15); } }
+/* 루돌프 코: 뒤의 붉은 빛무리가 퍼졌다 옅어지며 반짝이고, 코 자체도 같은 박자로 살짝 부푼다. */
+.avd-nose-glow { animation: avd-nose-glow 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes avd-nose-glow { 0%, 100% { opacity: .35; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+.avd-nose { animation: avd-nose 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes avd-nose { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .avd-nose-glow, .avd-nose { animation: none; } .avd-nose-glow { opacity: .7; } }
 /* 토깽이: 가끔 귀가 살짝 접혔다(높이 축소) 톡 펴지는 "쫑긋" 모션. 밑변(프로필 사진에 붙은
    자리)은 고정, 윗부분만 오르내리게 transform-origin 을 밑변 가운데로 둔다. */
 .avd-perk { animation: avd-perk 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
