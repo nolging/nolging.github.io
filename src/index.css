@@ -1805,6 +1805,12 @@ button.mention-chip:active { opacity: .6; }
 .avd-nose-glow { animation: avd-nose-glow 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes avd-nose-glow { 0%, 100% { opacity: .65; transform: scale(.93); } 50% { opacity: 1; transform: scale(1.02); } }
 @media (prefers-reduced-motion: reduce) { .avd-nose-glow { animation: none; opacity: .75; } }
+/* 크리스마스 전구: 전구마다 다른 박자(인라인 delay/duration)로 밝아졌다 어두워지고, 뒤의 빛무리가 퍼진다. */
+.avd-bulb { animation: avd-bulb 1.4s ease-in-out infinite; }
+@keyframes avd-bulb { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.avd-bulb-glow { animation: avd-bulb-glow 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes avd-bulb-glow { 0%, 100% { opacity: .1; transform: scale(.75); } 50% { opacity: .95; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .avd-bulb, .avd-bulb-glow { animation: none; } .avd-bulb-glow { opacity: .5; } }
 /* 토깽이: 가끔 귀가 살짝 접혔다(높이 축소) 톡 펴지는 "쫑긋" 모션. 밑변(프로필 사진에 붙은
    자리)은 고정, 윗부분만 오르내리게 transform-origin 을 밑변 가운데로 둔다. */
 .avd-perk { animation: avd-perk 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
