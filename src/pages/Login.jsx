@@ -12,12 +12,12 @@ function CatPeek() {
       <g className="login-cat-eye" style={{ transformOrigin: '23px 26px' }}>
         <circle cx="23" cy="26" r="6.5" fill="#ffd43b" />
         <circle cx="23.6" cy="26.6" r="4.6" fill="#191722" />
-        <circle cx="20.6" cy="23.8" r="1.3" fill="#fff" />
+        <circle cx="20.6" cy="23.8" r="2.3" fill="#fff" />
       </g>
       <g className="login-cat-eye" style={{ transformOrigin: '41px 26px' }}>
         <circle cx="41" cy="26" r="6.5" fill="#ffd43b" />
         <circle cx="41.6" cy="26.6" r="4.6" fill="#191722" />
-        <circle cx="38.6" cy="23.8" r="1.3" fill="#fff" />
+        <circle cx="38.6" cy="23.8" r="2.3" fill="#fff" />
       </g>
     </svg>
   )
