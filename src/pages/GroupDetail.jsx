@@ -20,6 +20,7 @@ import ThemeHearts from '../components/ThemeHearts'
 import ThemeBubbles from '../components/ThemeBubbles'
 import ThemeFireworks from '../components/ThemeFireworks'
 import ThemeWaterpark from '../components/ThemeWaterpark'
+import ThemeSnow from '../components/ThemeSnow'
 import Fireworks from '../components/Fireworks'
 import CategoryChip from '../components/CategoryChip'
 import CalendarIcon from '../components/CalendarIcon'
@@ -452,12 +453,12 @@ export default function GroupDetail() {
   const annivToday = isCouple && isAnnivToday(group?.anniversary || claimDate)
 
   // 꾸미기 테마: 상단바~콘텐츠 배경을 테마별로 (페이지 벗어나면 원복)
-  //  heart=은은한 분홍 / bubble=소라·연보라 그라데이션 / firework=밤하늘 다크 / star=밤하늘 소라색(별빛)
+  //  heart=은은한 분홍 / bubble=소라·연보라 그라데이션 / firework=밤하늘 다크 / star=밤하늘 소라색(별빛) / snow=겨울 하늘색(첫눈)
   useEffect(() => {
     const shell = document.querySelector('.app-shell')
     if (!shell) return
     const t = group?.deco_theme
-    const map = { heart: 'gd-bg-heart', bubble: 'gd-bg-bubble', firework: 'gd-bg-firework', waterpark: 'gd-bg-waterpark', star: 'gd-bg-star' }
+    const map = { heart: 'gd-bg-heart', bubble: 'gd-bg-bubble', firework: 'gd-bg-firework', waterpark: 'gd-bg-waterpark', star: 'gd-bg-star', snow: 'gd-bg-snow' }
     Object.entries(map).forEach(([k, cls]) => shell.classList.toggle(cls, t === k))
     return () => Object.values(map).forEach((cls) => shell.classList.remove(cls))
   }, [group?.deco_theme])
@@ -596,6 +597,7 @@ export default function GroupDetail() {
       {group.deco_theme === 'bubble' && <ThemeBubbles durScale={2.6} className="gd-bubbles-over" />}
       {group.deco_theme === 'firework' && <ThemeFireworks page />}
       {group.deco_theme === 'waterpark' && <ThemeWaterpark className="gd-wp-over" />}
+      {group.deco_theme === 'snow' && <ThemeSnow durScale={1.8} dense className="gd-snow-over" />}
       {annivToday && <Fireworks className="fw-over" />}
 
       {/* 좌측 고정 섹션 (PC 전용): 그룹 정보 + 설정 */}
