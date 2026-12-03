@@ -7,10 +7,10 @@ export default function DonationCat() {
       <path d="M56 27 L52.7 10 Q52.5 5.5 48 7.8 L34 17 Z" fill="#191722" />
       <path d="M6 34 A26 22 0 0 1 58 34 Z" fill="#191722" />
       <g className="login-cat-eye" style={{ transformOrigin: '23px 26px' }}>
-        <circle cx="23" cy="26" r="6.5" fill="#ffd43b" /><circle cx="23.6" cy="26.6" r="4.6" fill="#191722" /><circle cx="20.6" cy="23.8" r="2" fill="#fff" />
+        <circle cx="23" cy="26" r="6.5" fill="#ffd43b" /><circle cx="23.6" cy="26.6" r="4.6" fill="#191722" /><circle cx="20.6" cy="23.8" r="2.3" fill="#fff" />
       </g>
       <g className="login-cat-eye" style={{ transformOrigin: '41px 26px' }}>
-        <circle cx="41" cy="26" r="6.5" fill="#ffd43b" /><circle cx="41.6" cy="26.6" r="4.6" fill="#191722" /><circle cx="38.6" cy="23.8" r="2" fill="#fff" />
+        <circle cx="41" cy="26" r="6.5" fill="#ffd43b" /><circle cx="41.6" cy="26.6" r="4.6" fill="#191722" /><circle cx="38.6" cy="23.8" r="2.3" fill="#fff" />
       </g>
       {/* 머리 위 후원용 깡통: 고양이 머리 꼭대기에 밑면이 닿게 배치.
           라벨 윗변은 원통을 감싸는 호(중앙이 아래로 처지는 곡선)로, 반짝이는 빛은 바닥 타원보다 나중에(앞에) 그린다. */}
