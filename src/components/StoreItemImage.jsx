@@ -53,7 +53,7 @@ export default function StoreItemImage({ id, emoji, className, svg }) {
     return (
       <span className={`${className} store-snow`} aria-hidden="true">
         {/* 썸네일은 높이가 작아 같은 속도면 휙 지나가 보여서 카드보다 조금 느리게 */}
-        <ThemeSnow durScale={0.9} />
+        <ThemeSnow durScale={0.9} size={0.8} />
       </span>
     )
   }

@@ -43,15 +43,14 @@ function Crystal() {
 // 긴 화면(그룹 상세)은 같은 개수면 듬성듬성해 보여서, dense 면 가로 위치·박자를 어긋나게
 // 옮긴 사본을 한 벌 더 섞어 눈송이를 두 배로 내린다.
 const DENSE = [...FLAKES, ...FLAKES.map((f) => ({ ...f, l: (f.l + 5) % 100, d: f.d - f.dur / 2, sd: f.sd * 1.15 }))]
-const SIZE = 1.3 // 데이터의 크기(px)에 곱하는 배율
-
-export default function ThemeSnow({ durScale = 1, className = '', dense = false }) {
+// size: 데이터의 크기(px)에 곱하는 배율. 작은 상점 썸네일은 더 작게 넘긴다.
+export default function ThemeSnow({ durScale = 1, className = '', dense = false, size = 1.3 }) {
   return (
     <div className={`theme-snow${className ? ` ${className}` : ''}`} aria-hidden="true">
       {(dense ? DENSE : FLAKES).map((f, i) => (
         <span key={i} className="ts-flake"
           style={{
-            left: `${f.l}%`, width: f.s * SIZE, height: f.s * SIZE,
+            left: `${f.l}%`, width: f.s * size, height: f.s * size,
             '--dur': `${f.dur * durScale}s`, '--delay': `${f.d * durScale}s`,
           }}>
           <span className="ts-sway" style={{ '--sw': `${f.sw}px`, '--sd': `${f.sd}s`, opacity: f.o }}>
