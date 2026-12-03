@@ -195,7 +195,7 @@ export default function Dashboard() {
                 <h3 className="tile-name">{g.name}</h3>
                 {g.description && <p className="tile-desc muted">{g.description}</p>}
                 {memberRow}
-                {premium && <PeekCat className="tile-couple-cat" width={96} />}
+                {premium && <PeekCat className="tile-couple-cat" width={96} snow={g.deco_theme === 'snow'} />}
                 {g.deco_theme === 'heart' && <ThemeHearts />}
                 {g.deco_theme === 'bubble' && <ThemeBubbles />}
                 {g.deco_theme === 'firework' && <ThemeFireworks />}
