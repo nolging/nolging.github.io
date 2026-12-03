@@ -33,7 +33,7 @@ const IMG_BG = {
   'theme-firework': 'linear-gradient(150deg, #100e18 0%, #14111f 55%, #2e2049 76%, #5e3350 91%, #9c5638 100%)',
   'theme-waterpark': 'linear-gradient(150deg, #7fdaf0 0%, #38b6de 55%, #1f95c4 100%)',
   'theme-star': 'linear-gradient(160deg, #131230 0%, #201e4a 40%, #4b4793 70%, #8985d6 100%)',
-  'theme-snow': 'linear-gradient(170deg, #e4eef9 0%, #d1e0f2 55%, #b9cde9 100%)',
+  'theme-snow': 'linear-gradient(180deg, #b2c8e6 0%, #cfdff2 50%, #e2ecf8 100%)',
 }
 export const imgBgOf = (id, premium) => IMG_BG[id] || (premium ? '#2f2a49' : '#f3f2f7')
 

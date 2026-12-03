@@ -26,15 +26,13 @@ const FLAKES = [
   { l: 85, s: 5,  d: -9.0,  dur: 9.8, sw: 9,  sd: 3.1, o: 0.85 },
 ]
 
-// 육각 눈 결정: 가지 6개 + 가지마다 작은 곁가지. 아래에 옅은 푸른 선을 한 번 더 깔아
-// 밝은 배경에서도 흰 결정의 윤곽이 보이게 했다.
+// 육각 눈 결정: 가지 6개 + 가지마다 작은 곁가지.
 const ARM = 'M0 0 L0 -8.6 M0 -4.6 L-2.4 -6.6 M0 -4.6 L2.4 -6.6'
 function Crystal() {
   return (
     <svg className="ts-crystal" viewBox="-10 -10 20 20" aria-hidden="true">
       {[0, 60, 120, 180, 240, 300].map((a) => (
         <g key={a} transform={`rotate(${a})`}>
-          <path d={ARM} stroke="#8fa9d0" strokeOpacity="0.55" strokeWidth="2.6" strokeLinecap="round" fill="none" />
           <path d={ARM} stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" fill="none" />
         </g>
       ))}
