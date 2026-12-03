@@ -9,6 +9,7 @@ import ThemeHearts from '../components/ThemeHearts'
 import ThemeBubbles from '../components/ThemeBubbles'
 import ThemeFireworks from '../components/ThemeFireworks'
 import ThemeWaterpark from '../components/ThemeWaterpark'
+import ThemeSnow from '../components/ThemeSnow'
 import LedBanner from '../components/LedBanner'
 import { LedEditModal } from '../components/LedModals'
 import InviteCodeSheet from '../components/InviteCodeSheet'
@@ -186,7 +187,7 @@ export default function Dashboard() {
             )
             return (
               <Link key={g.id} to={`/groups/${g.id}`}
-                className={`group-tile group-card ${isMember ? '' : 'not-joined'} ${premium ? 'premium' : ''} ${friend ? 'friend' : ''} ${g.deco_theme === 'heart' ? 'tile-heart' : ''} ${g.deco_theme === 'bubble' ? 'tile-bubble' : ''} ${g.deco_theme === 'firework' ? 'tile-fw' : ''} ${g.deco_theme === 'waterpark' ? 'tile-waterpark' : ''} ${g.deco_theme === 'star' ? 'tile-star' : ''}`}>
+                className={`group-tile group-card ${isMember ? '' : 'not-joined'} ${premium ? 'premium' : ''} ${friend ? 'friend' : ''} ${g.deco_theme === 'heart' ? 'tile-heart' : ''} ${g.deco_theme === 'bubble' ? 'tile-bubble' : ''} ${g.deco_theme === 'firework' ? 'tile-fw' : ''} ${g.deco_theme === 'waterpark' ? 'tile-waterpark' : ''} ${g.deco_theme === 'star' ? 'tile-star' : ''} ${g.deco_theme === 'snow' ? 'tile-snow' : ''}`}>
                 <GroupBadge emoji={g.emoji} bg={g.emoji_bg} name={g.name} size={34} radius={12} />
                 {premium && daysSince(g.anniversary) != null && (
                   <span className="tile-anniv">D+{daysSince(g.anniversary)}</span>
@@ -199,6 +200,7 @@ export default function Dashboard() {
                 {g.deco_theme === 'bubble' && <ThemeBubbles />}
                 {g.deco_theme === 'firework' && <ThemeFireworks />}
                 {g.deco_theme === 'waterpark' && <ThemeWaterpark variant="card" />}
+                {g.deco_theme === 'snow' && <ThemeSnow />}
               </Link>
             )
           })}

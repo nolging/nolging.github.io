@@ -5,6 +5,7 @@ import ThemeHearts from './ThemeHearts'
 import ThemeBubbles from './ThemeBubbles'
 import ThemeFireworks from './ThemeFireworks'
 import ThemeWaterpark from './ThemeWaterpark'
+import ThemeSnow from './ThemeSnow'
 import { DecoPreview } from './AvatarDeco'
 import DonationCat from './DonationCat'
 
@@ -45,6 +46,14 @@ export default function StoreItemImage({ id, emoji, className, svg }) {
     return (
       <span className={`${className} store-wp`} aria-hidden="true">
         <ThemeWaterpark variant="preview" />
+      </span>
+    )
+  }
+  if (id === 'theme-snow') {
+    return (
+      <span className={`${className} store-snow`} aria-hidden="true">
+        {/* 썸네일은 높이가 작아 같은 속도면 휙 지나가 보여서 카드보다 조금 느리게 */}
+        <ThemeSnow durScale={0.9} />
       </span>
     )
   }
