@@ -292,7 +292,7 @@ function SnowDuck() {
 }
 
 // 전구(테두리 유형): 사진 테두리를 따라 늘어진 먹색 전선 + 바깥쪽을 향해 매달린 알록달록한
-// 크리스마스 전구. 전선은 전구 사이마다 한 번씩 돼지 꼬리처럼 둥글게 꼬인 고리가 있다.
+// 크리스마스 전구. 전선은 군데군데 불규칙하게 돼지 꼬리처럼 둥글게 꼬여 있다.
 // 전구마다 다른 박자로 밝아졌다 어두워지고(.avd-bulb) 뒤의 빛무리가 퍼졌다 옅어진다
 // (.avd-bulb-glow). 빛무리·하이라이트는 흐림 필터 없이 투명해지는 그라데이션이라 가볍다.
 const BULB_COLORS = ['#ff4a4a', '#ffd23f', '#3ccf6e', '#4aa8ff', '#ff6fd0']
@@ -307,23 +307,61 @@ const BULBS = Array.from({ length: BULB_N }, (_, i) => {
     d: -((i * 0.53) % 1.5).toFixed(2), dur: (1.3 + (i % 3) * 0.2).toFixed(1),
   }
 })
-// 전구 i → i+1 구간: 전구 → (살짝 바깥으로 늘어진 곡선) → 구간 가운데의 고리 → 다음 전구.
-// 고리는 같은 점에서 시작해 같은 점으로 돌아오는 3차 곡선(바깥으로 솟았다 되돌아옴)이라
-// 선이 한 번 교차하며 돼지 꼬리처럼 꼬여 보인다.
+// 전선 꼬임: 일부 구간에만 불규칙하게 돼지 꼬리처럼 한 바퀴. 구간마다 위치(f: 구간 안 비율),
+// 고리 반지름(r), 기울어짐(lean: 위쪽이 앞/뒤로 쏠린 정도), 안쪽으로 말림(inward)을 다르게
+// 고정해 둬 매번 같은 모양이지만 규칙적으로 보이지 않게 했다. null = 꼬임 없는 구간.
+const BULB_TWISTS = [
+  { f: 0.42, r: 2.9, lean: 0.35 }, null, null,
+  { f: 0.64, r: 2.5, lean: -0.45 }, null,
+  { f: 0.33, r: 3.2, lean: 0.1 },
+  { f: 0.7, r: 2.2, lean: -0.25, inward: true }, null, null, null,
+  { f: 0.5, r: 2.7, lean: 0.5 }, null,
+  { f: 0.28, r: 3.0, lean: -0.15 }, null,
+]
 const polar = (deg, r) => { const t = (deg * Math.PI) / 180; return [50 + r * Math.cos(t), 50 + r * Math.sin(t)] }
 const f2 = (n) => n.toFixed(2)
+// 꼬임 고리(지역 좌표: x=전선 진행 방향, y=고리가 솟는 방향). 원을 따라 한 바퀴 도는 동안 중심이
+// -d → +d 로 앞으로 이동하는 나선이라, 들어오고 나가는 방향이 전선과 그대로 이어지고(꺾임 없음)
+// 아래쪽에서 선이 한 번 교차해 돼지 꼬리처럼 보인다. 4개의 1/4 원호(3차 곡선)로 근사.
+function twistLoop(L, t, u, tw) {
+  const R = tw.r, d = R * 0.55, k = 0.5523 * R, lean = (tw.lean || 0) * R
+  const P = ([x, y]) => [L[0] + t[0] * x + u[0] * y, L[1] + t[1] * x + u[1] * y]
+  const pts = [[-d, 0], [R - d / 2 + lean / 2, R], [lean, 2 * R], [d / 2 - R + lean / 2, R], [d, 0]]
+  const ctl = [
+    [[-d + k, 0], [R - d / 2 + lean / 2, R - k]],
+    [[R - d / 2 + lean / 2, R + k], [lean + k, 2 * R]],
+    [[lean - k, 2 * R], [d / 2 - R + lean / 2, R + k]],
+    [[d / 2 - R + lean / 2, R - k], [d - k, 0]],
+  ]
+  return {
+    start: P(pts[0]), end: P(pts[4]),
+    d: ctl.map(([c1, c2], i) => { const a = P(c1), b = P(c2), e = P(pts[i + 1]); return ` C${f2(a[0])} ${f2(a[1])} ${f2(b[0])} ${f2(b[1])} ${f2(e[0])} ${f2(e[1])}` }).join(''),
+  }
+}
+const tangentAt = (deg) => { const t = (deg * Math.PI) / 180; return [-Math.sin(t), Math.cos(t)] }
+// 전구 i → i+1 구간: 꼬임이 없으면 살짝 바깥으로 늘어진 곡선 하나, 있으면
+// 전구 → (접선이 이어지는 곡선) → 꼬임 고리 → (접선이 이어지는 곡선) → 다음 전구.
 const BULB_WIRE_D = BULBS.map((b, i) => {
   const n = BULBS[(i + 1) % BULB_N]
-  const step = 360 / BULB_N, m = b.a + step / 2
-  const [lx, ly] = polar(m, BULB_WIRE_R)
-  const t = (m * Math.PI) / 180
-  const tx = -Math.sin(t), ty = Math.cos(t), nx = Math.cos(t), ny = Math.sin(t) // 접선(진행 방향)·바깥 법선
-  const K = 2.4, H = 3.4
-  const [q1x, q1y] = polar(b.a + step / 4, BULB_WIRE_R + 0.6)
-  const [q2x, q2y] = polar(b.a + (step * 3) / 4, BULB_WIRE_R + 0.6)
-  return `${i === 0 ? `M${f2(b.x)} ${f2(b.y)} ` : ''}Q${f2(q1x)} ${f2(q1y)} ${f2(lx)} ${f2(ly)}`
-    + ` C${f2(lx + tx * K + nx * H)} ${f2(ly + ty * K + ny * H)} ${f2(lx - tx * K + nx * H)} ${f2(ly - ty * K + ny * H)} ${f2(lx)} ${f2(ly)}`
-    + ` Q${f2(q2x)} ${f2(q2y)} ${f2(n.x)} ${f2(n.y)}`
+  const step = 360 / BULB_N
+  const head = i === 0 ? `M${f2(b.x)} ${f2(b.y)} ` : ''
+  const tw = BULB_TWISTS[i]
+  if (!tw) {
+    const [qx, qy] = polar(b.a + step / 2, BULB_WIRE_R + 1.2)
+    return `${head}Q${f2(qx)} ${f2(qy)} ${f2(n.x)} ${f2(n.y)}`
+  }
+  const m = b.a + step * tw.f
+  const L = polar(m, BULB_WIRE_R)
+  const t = tangentAt(m)
+  const out = [Math.cos((m * Math.PI) / 180), Math.sin((m * Math.PI) / 180)]
+  const u = tw.inward ? [-out[0], -out[1]] : out
+  const loop = twistLoop(L, t, u, tw)
+  const tb = tangentAt(b.a), tn = tangentAt(n.a)
+  const s1 = Math.hypot(loop.start[0] - b.x, loop.start[1] - b.y) / 3
+  const s2 = Math.hypot(n.x - loop.end[0], n.y - loop.end[1]) / 3
+  return `${head}C${f2(b.x + tb[0] * s1)} ${f2(b.y + tb[1] * s1)} ${f2(loop.start[0] - t[0] * s1)} ${f2(loop.start[1] - t[1] * s1)} ${f2(loop.start[0])} ${f2(loop.start[1])}`
+    + loop.d
+    + ` C${f2(loop.end[0] + t[0] * s2)} ${f2(loop.end[1] + t[1] * s2)} ${f2(n.x - tn[0] * s2)} ${f2(n.y - tn[1] * s2)} ${f2(n.x)} ${f2(n.y)}`
 }).join(' ')
 function Bulbs() {
   return (
@@ -341,7 +379,7 @@ function Bulbs() {
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <path d={BULB_WIRE_D} fill="none" stroke={BULB_WIRE} strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={BULB_WIRE_D} fill="none" stroke={BULB_WIRE} strokeWidth="0.55" strokeLinecap="round" strokeLinejoin="round" />
       {BULBS.map((b, i) => {
         const anim = { animationDelay: `${b.d}s`, animationDuration: `${b.dur}s` }
         return (
