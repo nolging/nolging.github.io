@@ -5,6 +5,9 @@ import bandagePng from '../assets/deco/bandage.png'
 import alienShadesPng from '../assets/deco/alien-shades.png'
 import koreaPng from '../assets/deco/korea.png'
 import redHoodPng from '../assets/deco/red-hood.png'
+import santaHatPng from '../assets/deco/santa-hat.png'
+import rudolphLPng from '../assets/deco/rudolph-l.png'
+import rudolphRPng from '../assets/deco/rudolph-r.png'
 
 // 아바타 꾸미기 데코레이션. 아바타 원(지름=size) 위에 SVG viewBox(0~100)로 그려 항상 비율이 맞는다.
 //  - head: deco-sprout(새싹·앞) | deco-jaguar(까만 고양이 귀·뒤) | deco-wolf(강아지 귀·뒤)
@@ -204,29 +207,11 @@ function PartyHat() {
   return <image href={partyHatPng} x="40.5" y="-18" width="19" height="23.6" preserveAspectRatio="xMidYMid meet" />
 }
 
-// 산타 모자(머리 유형): 앞(front) 레이어, 머리 위에 얹혀 끝이 오른쪽으로 접혀 내려온 빨간
-// 모자 + 흰 털 테두리 + 끝의 방울. 테두리는 머리 곡선을 따라 가운데가 위로 휘게 그렸다.
-// 흰 부분엔 연한 외곽선을 둘러 흰 배경(상점 썸네일)·밝은 사진 위에서도 묻히지 않게 했다.
+// 산타 모자(머리 유형): 앞(front) 레이어, 사진 오른쪽 위에 비스듬히 얹힌 산타 모자.
+// 관리자가 준 PNG 원본을 그대로 삽입 — 원본(500×500, 사진 원 지름 350px)에서 모자 영역만
+// 잘라냈고, 좌표는 3.5px = 1단위로 환산해 샘플과 같은 자리에 오게 했다.
 function SantaHat() {
-  return (
-    <g>
-      <defs>
-        <linearGradient id="avdSantaRed" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#f0393f" />
-          <stop offset="100%" stopColor="#b8141d" />
-        </linearGradient>
-      </defs>
-      <path d="M24 10 C25 -6 37 -20 55 -21 C68 -21.6 79 -15 86 -3 C80 -7.5 73 -9 67 -7 C72 -1 75 4 76 10 Z"
-        fill="url(#avdSantaRed)" />
-      <path d="M33 -6 C39 -14 47 -17.5 55 -18" fill="none" stroke="#ff7a7a" strokeOpacity="0.55"
-        strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M19 10.5 Q50 -3 81 10.5 L81 15 Q81 19 77 19 Q50 7 23 19 Q19 19 19 15 Z" fill="#fbfaf8"
-        stroke="#d9d4e1" strokeWidth="0.7" />
-      <path d="M21 17.4 Q50 5.6 79 17.4" fill="none" stroke="#e3dfe8" strokeWidth="1.3" strokeLinecap="round" />
-      <circle cx="86" cy="-3" r="6.2" fill="#fbfaf8" stroke="#d9d4e1" strokeWidth="0.7" />
-      <circle cx="87.6" cy="-1.4" r="3.6" fill="#e9e6ee" opacity="0.6" />
-    </g>
-  )
+  return <image href={santaHatPng} x="53.43" y="-12.14" width="47.43" height="33.43" preserveAspectRatio="xMidYMid meet" />
 }
 
 // 루돌프 코(얼굴 유형): 앞(front) 레이어, 사진 한가운데(코 위치)의 빨간 원 + 흰 하이라이트.
@@ -261,26 +246,18 @@ function RedNose() {
   )
 }
 
-// 루돌프 뿔(머리 유형): 뒤(back) 레이어, 좌우로 갈라진 사슴뿔 + 옆으로 뻗은 사슴 귀.
-// 동물 귀처럼 좌우 분리 조정(SPLIT_ANCHOR)이 되며, 뒤 레이어라 뿔·귀의 뿌리는 사진 뒤로
-// 숨는다. 왼쪽 반쪽만 그리고 오른쪽은 x=50 기준 미러. 뿔은 굵은 짙은 갈색 선 위에 가는
-// 밝은 선을 겹쳐 둥근 입체감을 냈다.
-const RUDOLPH_ANTLER_D = 'M35 8 C33 -2 30 -11 24 -22 M30 -8 C33 -12 36 -15 39 -20 M26.5 -16 C29 -21 30.5 -25 31 -29 M27.5 -13 C22 -15 17 -16 12 -20'
+// 루돌프 뿔(머리 유형): 앞(front) 레이어, 머리 양쪽 위의 사슴뿔 + 귀. 관리자가 준 PNG 원본
+// (500×500, 사진 원 지름 350px)을 좌/우로 나눠 잘라 3.5px = 1단위로 배치 — 동물 귀처럼 좌우를
+// 따로 조정(SPLIT_ANCHOR)할 수 있다. 샘플처럼 뿔 뿌리·귀가 사진 위로 겹쳐 보이도록 앞 레이어.
 function Rudolph({ tf, pickable }) {
-  const half = (
-    <>
-      <path d={RUDOLPH_ANTLER_D} fill="none" stroke="#7a4b24" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={RUDOLPH_ANTLER_D} fill="none" stroke="#b07a45" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M24 28.5 C14 30.5 0 26.5 -9.5 15 C1 9.5 14.5 11.5 24 19 Z" fill="#9a6b3f" />
-      <path d="M19 25.2 C10.5 26.4 1 23.2 -5.2 16.4 C2.5 13.6 11.5 15.2 19 20.4 Z" fill="#e9b7a0" />
-    </>
-  )
   const t = tf || DECO_TF0
   return (
     <>
-      <g transform={tfAt(SPLIT_ANCHOR['deco-rudolph'].l, t.left)} {...sideProps(pickable, 'l')}>{half}</g>
+      <g transform={tfAt(SPLIT_ANCHOR['deco-rudolph'].l, t.left)} {...sideProps(pickable, 'l')}>
+        <image href={rudolphLPng} x="0.57" y="-7.86" width="24.86" height="27.71" preserveAspectRatio="xMidYMid meet" />
+      </g>
       <g transform={tfAt(SPLIT_ANCHOR['deco-rudolph'].r, t.right)} {...sideProps(pickable, 'r')}>
-        <g transform="translate(100,0) scale(-1,1)">{half}</g>
+        <image href={rudolphRPng} x="74.57" y="-7.86" width="24.86" height="27.71" preserveAspectRatio="xMidYMid meet" />
       </g>
     </>
   )
@@ -314,11 +291,13 @@ function SnowDuck() {
   )
 }
 
-// 전구(테두리 유형): 사진 테두리를 따라 늘어진 전선 + 바깥쪽을 향해 매달린 알록달록한
-// 크리스마스 전구. 전구마다 다른 박자로 밝아졌다 어두워지고(.avd-bulb) 뒤의 빛무리가
-// 퍼졌다 옅어진다(.avd-bulb-glow). 빛무리는 흐림 필터 없이 투명해지는 그라데이션이라 가볍다.
+// 전구(테두리 유형): 사진 테두리를 따라 늘어진 먹색 전선 + 바깥쪽을 향해 매달린 알록달록한
+// 크리스마스 전구. 전선은 전구 사이마다 한 번씩 돼지 꼬리처럼 둥글게 꼬인 고리가 있다.
+// 전구마다 다른 박자로 밝아졌다 어두워지고(.avd-bulb) 뒤의 빛무리가 퍼졌다 옅어진다
+// (.avd-bulb-glow). 빛무리·하이라이트는 흐림 필터 없이 투명해지는 그라데이션이라 가볍다.
 const BULB_COLORS = ['#ff4a4a', '#ffd23f', '#3ccf6e', '#4aa8ff', '#ff6fd0']
-const BULB_N = 14, BULB_R = 51, BULB_WIRE_SAG = 53.6
+const BULB_WIRE = '#2b2a30'
+const BULB_N = 14, BULB_R = 51, BULB_WIRE_R = 52.4
 const BULBS = Array.from({ length: BULB_N }, (_, i) => {
   const a = (i / BULB_N) * 360 - 90
   const rad = (a * Math.PI) / 180
@@ -328,11 +307,23 @@ const BULBS = Array.from({ length: BULB_N }, (_, i) => {
     d: -((i * 0.53) % 1.5).toFixed(2), dur: (1.3 + (i % 3) * 0.2).toFixed(1),
   }
 })
+// 전구 i → i+1 구간: 전구 → (살짝 바깥으로 늘어진 곡선) → 구간 가운데의 고리 → 다음 전구.
+// 고리는 같은 점에서 시작해 같은 점으로 돌아오는 3차 곡선(바깥으로 솟았다 되돌아옴)이라
+// 선이 한 번 교차하며 돼지 꼬리처럼 꼬여 보인다.
+const polar = (deg, r) => { const t = (deg * Math.PI) / 180; return [50 + r * Math.cos(t), 50 + r * Math.sin(t)] }
+const f2 = (n) => n.toFixed(2)
 const BULB_WIRE_D = BULBS.map((b, i) => {
   const n = BULBS[(i + 1) % BULB_N]
-  const mid = ((b.a + 360 / BULB_N / 2) * Math.PI) / 180
-  const cx = 50 + BULB_WIRE_SAG * Math.cos(mid), cy = 50 + BULB_WIRE_SAG * Math.sin(mid)
-  return `${i === 0 ? `M${b.x.toFixed(2)} ${b.y.toFixed(2)} ` : ''}Q${cx.toFixed(2)} ${cy.toFixed(2)} ${n.x.toFixed(2)} ${n.y.toFixed(2)}`
+  const step = 360 / BULB_N, m = b.a + step / 2
+  const [lx, ly] = polar(m, BULB_WIRE_R)
+  const t = (m * Math.PI) / 180
+  const tx = -Math.sin(t), ty = Math.cos(t), nx = Math.cos(t), ny = Math.sin(t) // 접선(진행 방향)·바깥 법선
+  const K = 2.4, H = 3.4
+  const [q1x, q1y] = polar(b.a + step / 4, BULB_WIRE_R + 0.6)
+  const [q2x, q2y] = polar(b.a + (step * 3) / 4, BULB_WIRE_R + 0.6)
+  return `${i === 0 ? `M${f2(b.x)} ${f2(b.y)} ` : ''}Q${f2(q1x)} ${f2(q1y)} ${f2(lx)} ${f2(ly)}`
+    + ` C${f2(lx + tx * K + nx * H)} ${f2(ly + ty * K + ny * H)} ${f2(lx - tx * K + nx * H)} ${f2(ly - ty * K + ny * H)} ${f2(lx)} ${f2(ly)}`
+    + ` Q${f2(q2x)} ${f2(q2y)} ${f2(n.x)} ${f2(n.y)}`
 }).join(' ')
 function Bulbs() {
   return (
@@ -344,19 +335,71 @@ function Bulbs() {
             <stop offset="100%" stopColor={c} stopOpacity="0" />
           </radialGradient>
         ))}
+        <radialGradient id="avdBulbHi" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="40%" stopColor="#ffffff" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <path d={BULB_WIRE_D} fill="none" stroke="#2f6b3a" strokeWidth="0.9" strokeLinecap="round" />
+      <path d={BULB_WIRE_D} fill="none" stroke={BULB_WIRE} strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round" />
       {BULBS.map((b, i) => {
         const anim = { animationDelay: `${b.d}s`, animationDuration: `${b.dur}s` }
         return (
-          <g key={i} transform={`translate(${b.x.toFixed(2)} ${b.y.toFixed(2)}) rotate(${(b.a - 90).toFixed(2)})`}>
+          <g key={i} transform={`translate(${f2(b.x)} ${f2(b.y)}) rotate(${f2(b.a - 90)})`}>
             <circle className="avd-bulb-glow" style={anim} cx="0" cy="5.4" r="6" fill={`url(#avdBulbGlow${b.c})`} />
-            <rect x="-1.3" y="-0.4" width="2.6" height="2.6" rx="0.5" fill="#2f6b3a" />
+            <rect x="-1.3" y="-0.4" width="2.6" height="2.6" rx="0.5" fill={BULB_WIRE} />
             <ellipse className="avd-bulb" style={anim} cx="0" cy="5.2" rx="2.2" ry="3.1" fill={BULB_COLORS[b.c]} />
-            <ellipse cx="-0.8" cy="4.1" rx="0.55" ry="1" fill="#ffffff" fillOpacity="0.75" />
+            <ellipse cx="-0.8" cy="4.2" rx="1.1" ry="1.7" fill="url(#avdBulbHi)" />
           </g>
         )
       })}
+    </g>
+  )
+}
+
+// 크리스마스 리스(테두리 유형): 사진 바깥을 둘러싼 솔잎 고리 + 군데군데 빨간 열매 송이 +
+// 아래쪽 가운데의 빨간 리본. 진녹색 띠를 바탕으로 깔고, 그 위에 여러 톤의 잎을 반지름·
+// 기울기를 번갈아 겹쳐 풍성하게 했다. 앞 레이어라 안쪽 잎이 사진 가장자리에 살짝 걸친다.
+const WREATH_LEAF_D = 'M0 0 C1.6 -1.4 4.6 -1.4 6.4 0 C4.6 1.4 1.6 1.4 0 0 Z'
+const WREATH_GREENS = ['#2e7d46', '#3f9a58', '#1f5e36', '#56b06c']
+// 잎 4겹(반지름 50.8~59.8) × 120장. 위치·기울기를 번갈아 흩어 바깥 윤곽이 풍성하게 들쭉날쭉하도록.
+const WREATH_LEAVES = Array.from({ length: 120 }, (_, i) => {
+  const a = i * 3 + (i % 4) * 1.1
+  const r = [50.8, 53.8, 56.8, 59.8][i % 4]
+  const [x, y] = polar(a, r)
+  const tilt = [34, -40, 52, -28][(i * 3) % 4]
+  return { x, y, rot: a + 90 + tilt + (i % 2 ? 180 : 0), c: WREATH_GREENS[(i * 7) % 4], s: [1.25, 1.1, 1.35, 1.15][(i * 5) % 4] }
+})
+const WREATH_BERRY_ANGLES = [-90, -45, 0, 45, 135, 180, 225]
+function Wreath() {
+  return (
+    <g>
+      <circle cx="50" cy="50" r="55.2" fill="none" stroke="#1d4f30" strokeWidth="7.5" />
+      {WREATH_LEAVES.map((l, i) => (
+        <path key={i} d={WREATH_LEAF_D} fill={l.c} transform={`translate(${f2(l.x)} ${f2(l.y)}) rotate(${f2(l.rot)}) scale(${l.s})`} />
+      ))}
+      {WREATH_BERRY_ANGLES.map((a) => {
+        const [x, y] = polar(a, 55)
+        return (
+          <g key={a} transform={`translate(${f2(x)} ${f2(y)})`}>
+            {[[-1.7, -0.9], [1.7, -0.7], [0, 1.6]].map(([dx, dy], j) => (
+              <g key={j}>
+                <circle cx={dx} cy={dy} r="1.45" fill="#d8202b" />
+                <circle cx={dx - 0.45} cy={dy - 0.45} r="0.45" fill="#ffffff" fillOpacity="0.7" />
+              </g>
+            ))}
+          </g>
+        )
+      })}
+      <g transform="translate(50 105.5)">
+        <path d="M-1.6 1 L-7.5 11 L-5 10.4 L-3.6 12.6 L0.6 2 Z" fill="#c4161f" />
+        <path d="M1.6 1 L7.5 11 L5 10.4 L3.6 12.6 L-0.6 2 Z" fill="#c4161f" />
+        <path d="M0 0 C-3 -5.5 -10.5 -6.2 -10.2 -1 C-10 3.6 -3.4 2.6 0 0 Z" fill="#e5252f" />
+        <path d="M0 0 C3 -5.5 10.5 -6.2 10.2 -1 C10 3.6 3.4 2.6 0 0 Z" fill="#e5252f" />
+        <path d="M-1.4 -0.6 C-3.8 -3.4 -8 -3.8 -8.2 -1.2" fill="none" stroke="#b3121b" strokeWidth="0.7" strokeLinecap="round" />
+        <path d="M1.4 -0.6 C3.8 -3.4 8 -3.8 8.2 -1.2" fill="none" stroke="#b3121b" strokeWidth="0.7" strokeLinecap="round" />
+        <ellipse cx="0" cy="0" rx="2.3" ry="2" fill="#c4161f" />
+      </g>
     </g>
   )
 }
@@ -944,11 +987,12 @@ const PREVIEW_VB = {
   'deco-red-hood': '-10 -11 120 131',
   'deco-heart-beam': '-40 -36 180 180',
   'deco-pinwheel': '36 -17 28 27',
-  'deco-santa': '17 -23 78 44',
+  'deco-santa': '53 -12.5 48.5 34.5',
   'deco-red-nose': '30 35 40 40',
-  'deco-rudolph': '-12 -32 124 63',
+  'deco-rudolph': '0 -8.5 100 29',
   'deco-snow-duck': '29 -21 42 30',
   'deco-bulb': '-11 -11 122 122',
+  'deco-wreath': '-14 -14 128 134',
 }
 // 미리보기 전용 뷰박스 오버라이드. PREVIEW_VB 를 직접 바꾸면 decoAnchor(실제 아바타
 // 조정 기준점)까지 같이 틀어지므로, 천사/악마 날개처럼 "미리보기에서만" 좁혀 보이게 할
@@ -1005,7 +1049,7 @@ const SPLIT_ANCHOR = {
   'deco-bear':       { l: [17.49, 9.97], r: [82.51, 9.97] },
   'deco-devil-horn': { l: [21.78, 9.37], r: [78.22, 9.37] },
   'deco-blush':      { l: [19, 64], r: [81, 64] },
-  'deco-rudolph':    { l: [15, -1], r: [85, -1] },
+  'deco-rudolph':    { l: [13, 6], r: [87, 6] },
   'deco-angel-wing': { l: [-5.19, 62.13], r: [105.19, 62.13] },
   'deco-devil-wing': { l: [-4.11, 61.75], r: [104.11, 61.75] },
 }
@@ -1057,6 +1101,7 @@ export function DecoPreview({ id }) {
       {id === 'deco-rudolph' && <Rudolph />}
       {id === 'deco-snow-duck' && <SnowDuck />}
       {id === 'deco-bulb' && <Bulbs />}
+      {id === 'deco-wreath' && <Wreath />}
     </svg>
   )
 }
@@ -1073,15 +1118,15 @@ const ART = {
   'deco-party-hat': PartyHat, 'deco-chupa-chups': ChupaChups, 'deco-cherry-cream': CherryCream,
   'deco-red-hood': RedHood, 'deco-heart-beam': HeartBeam, 'deco-pinwheel': Pinwheel,
   'deco-santa': SantaHat, 'deco-red-nose': RedNose,
-  'deco-rudolph': Rudolph, 'deco-snow-duck': SnowDuck, 'deco-bulb': Bulbs,
+  'deco-rudolph': Rudolph, 'deco-snow-duck': SnowDuck, 'deco-bulb': Bulbs, 'deco-wreath': Wreath,
 }
 // 테두리(원형 테두리) 유형: 아바타의 흰 테두리를 대체. 기본은 다른 꾸미기보다 뒤에 그려지되
 // (후광), FRONTMOST_IDS 에 있으면(비눗방울) 예외적으로 항상 맨 앞에 그려진다.
-export const BORDER_IDS = new Set(['deco-halo', 'deco-bubble', 'deco-red-hood', 'deco-heart-beam', 'deco-bulb'])
+export const BORDER_IDS = new Set(['deco-halo', 'deco-bubble', 'deco-red-hood', 'deco-heart-beam', 'deco-bulb', 'deco-wreath'])
 export const hasBorderDeco = (deco) => decoItems(deco).some((d) => BORDER_IDS.has(d.id))
 const FRONTMOST_IDS = new Set(['deco-bubble'])
-// 뒤(back) 레이어로 그릴 아이템(귀 + 날개 + 후광 + 빨간 모자 + 하트 빔 + 루돌프 뿔) — 나머지는 앞(front). 아트 종류로 결정.
-const BACK_IDS = new Set(['deco-jaguar', 'deco-wolf', 'deco-halo', 'deco-bunny', 'deco-bear', 'deco-angel-wing', 'deco-devil-wing', 'deco-red-hood', 'deco-heart-beam', 'deco-rudolph'])
+// 뒤(back) 레이어로 그릴 아이템(귀 + 날개 + 후광 + 빨간 모자 + 하트 빔) — 나머지는 앞(front). 아트 종류로 결정.
+const BACK_IDS = new Set(['deco-jaguar', 'deco-wolf', 'deco-halo', 'deco-bunny', 'deco-bear', 'deco-angel-wing', 'deco-devil-wing', 'deco-red-hood', 'deco-heart-beam'])
 
 // "효과" 유형: 다른 꾸미기처럼 아바타 위에 아트를 겹쳐 그리는 게 아니라, 사진 자체에 CSS
 // 효과(filter/transform/mask)를 입힌다 — 그래서 ART 맵에는 없고(AvatarDeco 는 자동으로
