@@ -1192,13 +1192,18 @@ export function decoItems(deco) {
 // pickable: DecoAdjuster 가 좌우 분리 모드일 때만 true 로 넘긴다 — 그때만 좌/우 그려진
 // 영역을 직접 클릭해서 조정 대상 쪽을 고를 수 있다(다른 화면의 일반 아바타 표시는 그대로 클릭 불가).
 export default function AvatarDeco({ items, layer = 'front', pickable = false, size }) {
-  // 그리는 순서(뒤→앞) = 테두리(후광) → 일반 꾸미기 → FRONTMOST(비눗방울, 항상 맨 위)
+  // 그리는 순서(뒤→앞) = 테두리(후광) → 일반 꾸미기 → FRONTMOST(비눗방울, 항상 맨 위),
+  // 같은 순위 안에서는 장착 시각순(나중에 장착한 것이 앞)
   // FRONTMOST_IDS 를 먼저 확인해야 한다 — 비눗방울은 BORDER_IDS 에도 들어 있어서
   // (흰 테두리 대체용) 순서를 반대로 하면 항상 뒤로 가라앉아 버린다.
+  // 같은 순위끼리는 나중에 장착한 것(used_at 이 늦은 것)이 앞(나중에 그림). DB 조회엔 정렬이
+  // 없어 그대로 쓰면 순서가 들쭉날쭉하므로 여기서 고정한다. 장착 시각이 없는 항목(장착 화면에서
+  // 새로 씌워 보는 미리보기 등)은 가장 최근으로 보고 맨 앞에.
   const rank = (id) => (FRONTMOST_IDS.has(id) ? 2 : BORDER_IDS.has(id) ? 0 : 1)
+  const equippedAt = (d) => (d.usedAt ? Date.parse(d.usedAt) : Infinity)
   const show = decoItems(items)
     .filter((d) => ART[d.id] && (BACK_IDS.has(d.id) === (layer === 'back')))
-    .sort((a, b) => rank(a.id) - rank(b.id))
+    .sort((a, b) => rank(a.id) - rank(b.id) || equippedAt(a) - equippedAt(b))
   if (!show.length) return null
   const draw = (list, key) => (
     <svg key={key} className={`avatar-deco avatar-deco-${layer}`} viewBox="0 0 100 100" width="100%" height="100%"
