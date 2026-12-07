@@ -366,7 +366,9 @@ export default function Notes() {
   const ensureDecos = useCallback((rows) => {
     const gids = [...new Set(rows.map((n) => n.group_id).filter(Boolean))]
     const missing = gids.filter((id) => !decoCacheRef.current[id])
-    if (!missing.length) return
+    // 전부 캐시에 있어도 화면 상태엔 반영해야 한다 — 쪽지를 보낸 뒤처럼 목록 캐시만 무효화된
+    // 채 다시 들어오면, 캐시 즉시 표시 단계를 건너뛰어 화면 상태(decosByGroup)가 비어 있다.
+    if (!missing.length) { setDecosByGroup({ ...decoCacheRef.current }); return }
     Promise.all(missing.map((id) => getGroupDecoMap(id).then((m) => [id, m]).catch(() => [id, {}])))
       .then((pairs) => {
         pairs.forEach(([id, m]) => { decoCacheRef.current[id] = m })
