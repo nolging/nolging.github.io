@@ -900,11 +900,7 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
 
       <Modal open={confirmSave} onClose={() => setConfirmSave(false)} title="리뷰 작성">
         <div className="confirm-modal">
-          <p className="confirm-text">
-            {extraWriting
-              ? <>리:리뷰 1 개를 사용해서 리뷰를 추가할까요?<br />추가한 리뷰도 수정·삭제할 수 없어요.</>
-              : <>리뷰는 작성 후 수정·삭제할 수 없어요.<br />이대로 작성할까요?</>}
-          </p>
+          <p className="confirm-text">리뷰는 작성 후 수정·삭제할 수 없어요.<br />이대로 작성할까요?</p>
           <div className="confirm-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setConfirmSave(false)}>취소</button>
             <button type="button" className="btn btn-primary" onClick={doSubmitReview}>작성</button>
