@@ -1255,8 +1255,9 @@ input[type="date"]::-webkit-calendar-picker-indicator { margin-left: auto; }
 .review-card-head { display: flex; align-items: center; gap: 8px; }
 .review-author { font-weight: 600; font-size: 14px; }
 .review-card-head .stars-view { margin-left: auto; }
-/* 리:리뷰로 추가한 리뷰: 본인 첫 리뷰 아래 답글처럼 한 번 들여쓰기 */
-.review-card.review-reply { margin-left: 22px; padding-left: 12px; border-left: 2px solid var(--border); margin-top: -6px; }
+/* 리:리뷰로 추가한 리뷰: 댓글 탭 답글과 동일한 들여쓰기(선 없음) */
+.review-item { list-style: none; }
+.review-replies { list-style: none; margin: 12px 0 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 14px; }
 .review-card-head .comment-time { white-space: nowrap; }
 /* 리뷰 추가하기: 하단 바 우측 정렬 */
 .review-add-btn { margin-left: auto; min-height: 40px; padding: 0 16px; font-size: 14px; width: auto; flex: 0 0 auto; }
