@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, useMemo, Fragment } from 'react'
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useParams, useNavigate, useSearchParams, useOutletContext, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -680,7 +680,7 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
   }
   function renderReviewCard(rv, reply = false) {
     return (
-      <li key={rv.id} className={`review-card${reply ? ' review-reply' : ''}`}>
+      <li key={rv.id} className="review-card">
         <div className="review-card-head">
           <MemberAvatarBtn groupId={groupId} userId={rv.author_id} src={rv.avatar_url} name={rv.nickname} size={reply ? 26 : 30} deco={decoOf(rv.author_id)} />
           <span className="review-author">{rv.nickname}</span>
@@ -729,12 +729,17 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
     if (reviews.length === 0) return <p className="comment-empty">아직 작성된 리뷰가 없어요.</p>
     return (
       <ul className="review-list">
-        {reviewRoots.map((rv) => (
-          <Fragment key={rv.id}>
-            {renderReviewCard(rv)}
-            {(reviewReplies[rv.id] || []).map((x) => renderReviewCard(x, true))}
-          </Fragment>
-        ))}
+        {reviewRoots.map((rv) => {
+          const reps = reviewReplies[rv.id] || []
+          return (
+            <li key={rv.id} className="review-item">
+              {renderReviewCard(rv)}
+              {reps.length > 0 && (
+                <ul className="review-replies">{reps.map((x) => renderReviewCard(x, true))}</ul>
+              )}
+            </li>
+          )
+        })}
       </ul>
     )
   }
