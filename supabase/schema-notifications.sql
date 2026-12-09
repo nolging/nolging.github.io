@@ -1150,7 +1150,7 @@ begin
 
   insert into public.task_reviews(task_id, group_id, author_id, rating, comment)
     values (p_task_id, v_gid, auth.uid(), p_rating, coalesce(p_comment, ''))
-  on conflict (task_id, author_id) do update
+  on conflict (task_id, author_id) where parent_id is null do update
     set rating = excluded.rating, comment = excluded.comment, updated_at = now()
   returning * into r;
 
@@ -1185,6 +1185,57 @@ begin
 end;
 $$;
 grant execute on function public.submit_review(uuid, numeric, text) to authenticated;
+
+-- 리:리뷰(rereview) 아이템 사용: 이미 리뷰를 남긴 추억에 리뷰를 하나 더 단다.
+--  본인 첫 리뷰(root)의 답글(parent_id)로 저장. 아이템 1개 소모, 츄르 보상 없음.
+--  다른 참여자에게 첫 리뷰와 동일한 new_review 알림.
+create or replace function public.submit_extra_review(p_task_id uuid, p_rating numeric, p_comment text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_gid uuid; v_status text; v_root uuid; v_item uuid; r public.task_reviews;
+  v_actor text; v_t text; v_b text;
+begin
+  select group_id, status into v_gid, v_status from public.tasks where id = p_task_id;
+  if v_gid is null then raise exception '존재하지 않는 항목입니다.'; end if;
+  if not public.is_group_member(v_gid, auth.uid()) then
+    raise exception '그룹 멤버만 가능합니다.'; end if;
+  if v_status <> 'done' then
+    raise exception '완료된 추억에만 리뷰를 남길 수 있습니다.'; end if;
+  if not public.is_task_participant(p_task_id, auth.uid()) then
+    raise exception '약속에 참여한 멤버만 리뷰를 작성할 수 있습니다.'; end if;
+  if p_rating is null or p_rating < 0.5 or p_rating > 5 or (p_rating * 2) <> floor(p_rating * 2) then
+    raise exception '별점은 0.5~5 사이 0.5 단위여야 합니다.'; end if;
+  if char_length(btrim(coalesce(p_comment, ''))) = 0 then
+    raise exception '코멘트를 입력해 주세요.'; end if;
+
+  select id into v_root from public.task_reviews
+   where task_id = p_task_id and author_id = auth.uid() and parent_id is null;
+  if v_root is null then raise exception '먼저 리뷰를 작성해 주세요.'; end if;
+
+  select id into v_item from public.user_items
+   where user_id = auth.uid() and item_id = 'rereview' and status = 'active'
+   order by created_at asc limit 1
+   for update skip locked;
+  if v_item is null then raise exception '사용할 수 있는 리:리뷰가 없습니다.'; end if;
+  update public.user_items set status = 'used', used_at = now() where id = v_item;
+
+  insert into public.task_reviews(task_id, group_id, author_id, rating, comment, parent_id)
+    values (p_task_id, v_gid, auth.uid(), p_rating, p_comment, v_root)
+  returning * into r;
+
+  v_actor := coalesce(public.notif_member_name(v_gid, auth.uid()), '멤버');
+  select r2.title, r2.body into v_t, v_b from public.notif_render('new_review', jsonb_build_object('actor', v_actor)) r2;
+  if v_t is not null then
+    insert into public.notifications(user_id, actor_id, type, title, body, group_id, task_id)
+    select tp.user_id, auth.uid(), 'new_review', v_t, v_b, v_gid, p_task_id
+    from public.task_participants tp
+    where tp.task_id = p_task_id and tp.user_id <> auth.uid();
+  end if;
+
+  return jsonb_build_object('id', r.id, 'rating', r.rating, 'comment', r.comment, 'parent_id', r.parent_id);
+end;
+$$;
+grant execute on function public.submit_extra_review(uuid, numeric, text) to authenticated;
 
 -- 물음표 공방 댓글/답글(멘션은 기존 'mention' 템플릿 재사용)
 create or replace function public.qworkshop_add_comment(p_post uuid, p_parent uuid, p_body text, p_mentioned_ids uuid[])

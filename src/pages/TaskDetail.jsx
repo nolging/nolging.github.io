@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
+import { useEffect, useRef, useState, useCallback, useMemo, Fragment } from 'react'
 import { createPortal } from 'react-dom'
 import { useParams, useNavigate, useSearchParams, useOutletContext, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   getGroup, getTask, listMemberCards, listComments, addComment, updateComment, deleteComment,
   completeTask, reopenTask, listTaskParticipants, listTaskAppointments, deleteAppointment, cancelAppointment, deleteTask,
-  getTaskReviews, submitReview, deleteReview, revertToAppointment, useTelescope, ownsTelescope, getGroupDecoMap,
+  getTaskReviews, submitReview, deleteReview, revertToAppointment, useTelescope, ownsTelescope, ownsItem, submitExtraReview, getGroupDecoMap,
   updateTaskMedia,
 } from '../lib/api'
 import { taskTerms, repeatLabel, remindLabel, MEDIA_LOOKUP_CATS, formatWhen, resolveCategories } from '../lib/constants'
@@ -90,10 +90,13 @@ function loremOf(len) {
   return s.slice(0, n)
 }
 
+// 댓글·리뷰 작성 시각: "12 월 9 일 16:01" (24 시간). 올해가 아니면 "2026 년 12 월 9 일 16:01".
 function formatTime(iso) {
-  try {
-    return new Date(iso).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-  } catch { return '' }
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
+  const md = `${d.getMonth() + 1} 월 ${d.getDate()} 일 ${hm}`
+  return d.getFullYear() === new Date().getFullYear() ? md : `${d.getFullYear()} 년 ${md}`
 }
 
 export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, onBack, onEdit, embedded = false, openReview: openReviewProp = false }) {
@@ -147,6 +150,10 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
   const [writingReview, setWritingReview] = useState(false) // 참여자·미작성: 작성폼(true) vs 열람한 리뷰 목록(false)
   const [teleConfirm, setTeleConfirm] = useState(null) // 'peek' | 'view' | null
   const [noTeleModal, setNoTeleModal] = useState(false) // 망원경 미보유 안내
+  const [hasRereview, setHasRereview] = useState(false)   // 리:리뷰 보유 여부
+  const [extraWriting, setExtraWriting] = useState(false) // 리:리뷰로 추가 리뷰 작성 중
+  const [rereConfirm, setRereConfirm] = useState(false)   // 리:리뷰 사용 확인
+  const [noRereModal, setNoRereModal] = useState(false)   // 리:리뷰 미보유 안내
   const [usingTele, setUsingTele] = useState(false)
   const [rating, setRating] = useState(0)
   const [reviewComment, setReviewComment] = useState('')
@@ -326,7 +333,10 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
   useEffect(() => { if (task?.status === 'done') loadReviews() }, [task?.status, loadReviews])
   // 천체 망원경 보유 여부(추억일 때)
   useEffect(() => {
-    if (task?.status === 'done' && profile?.id) ownsTelescope(profile.id).then(setHasTelescope).catch(() => {})
+    if (task?.status === 'done' && profile?.id) {
+      ownsTelescope(profile.id).then(setHasTelescope).catch(() => {})
+      ownsItem(profile.id, 'rereview').then(setHasRereview).catch(() => {})
+    }
   }, [task?.status, profile?.id])
 
   async function doUseTelescope() {
@@ -356,6 +366,15 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
     setConfirmSave(false)
     setSavingReview(true); setError('')
     try {
+      if (extraWriting) {
+        await submitExtraReview({ taskId, rating, comment: reviewComment.trim() })
+        setExtraWriting(false)
+        ownsItem(profile.id, 'rereview').then(setHasRereview).catch(() => {})
+        await loadReviews()
+        setReviewComment(''); setRating(0)
+        setToast('리뷰를 추가했어요.')
+        return
+      }
       const res = await submitReview({ taskId, rating, comment: reviewComment.trim() })
       await loadReviews()
       setReviewComment(''); setRating(0)
@@ -625,7 +644,8 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
     : subActiveIdx
 
   // 리뷰 탭 본문: 참여자·미작성·작성모드=작성폼 / 그 외=리뷰목록(가려진 코멘트 블러)
-  const reviewComposeMode = isDone && subTab === 'reviews' && reviewMeta.is_participant && !reviewMeta.has_reviewed && writingReview
+  const reviewComposeMode = isDone && subTab === 'reviews' && reviewMeta.is_participant
+    && ((!reviewMeta.has_reviewed && writingReview) || (reviewMeta.has_reviewed && extraWriting))
   const othersReviewCount = reviews.filter((rv) => rv.author_id !== profile?.id).length
   const hasOthersReviews = othersReviewCount > 0
   // 리뷰 작성 권한(참여자·미작성) / 엿보기 가능(미열람 + 미작성 + 남 리뷰 존재)
@@ -633,16 +653,56 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
   const canWrite = reviewMeta.is_participant && !reviewMeta.has_reviewed
   const peekAvailable = !reviewMeta.revealed && !reviewMeta.has_reviewed && hasOthersReviews
   // 리뷰 목록 하단 버튼바(작성/엿보기): 작성폼이 아닐 때
-  const reviewListBar = isDone && subTab === 'reviews' && !reviewComposeMode && (canWrite || peekAvailable)
+  // 리:리뷰로 추가한 리뷰(parent_id)는 본인 첫 리뷰 아래 답글로 묶는다(작성순)
+  const reviewIds = new Set(reviews.map((rv) => rv.id))
+  const reviewRoots = reviews.filter((rv) => !rv.parent_id || !reviewIds.has(rv.parent_id))
+  const reviewReplies = {}
+  for (const rv of reviews) {
+    if (rv.parent_id && reviewIds.has(rv.parent_id)) (reviewReplies[rv.parent_id] ||= []).push(rv)
+  }
+  // 이미 리뷰를 남긴 참여자: 리:리뷰로 리뷰 추가
+  const canAddReview = reviewMeta.is_participant && reviewMeta.has_reviewed
+  const reviewListBar = isDone && subTab === 'reviews' && !reviewComposeMode && (canWrite || peekAvailable || canAddReview)
   // 리뷰 엿보기: 망원경 보유 시 기존 확인 로직, 미보유 시 안내 모달
   function onPeekClick() {
     if (!hasTelescope) { setNoTeleModal(true); return }
     setTeleConfirm(canWrite ? 'peek' : 'view')
   }
+  // 리뷰 추가하기: 리:리뷰 보유 시 사용 확인, 미보유 시 안내 모달
+  function onAddReviewClick() {
+    if (!hasRereview) { setNoRereModal(true); return }
+    setRereConfirm(true)
+  }
+  function startExtraReview() {
+    setRereConfirm(false)
+    setRating(0); setReviewComment(''); setReviewErr('')
+    setExtraWriting(true)
+  }
+  function renderReviewCard(rv, reply = false) {
+    return (
+      <li key={rv.id} className={`review-card${reply ? ' review-reply' : ''}`}>
+        <div className="review-card-head">
+          <MemberAvatarBtn groupId={groupId} userId={rv.author_id} src={rv.avatar_url} name={rv.nickname} size={reply ? 26 : 30} deco={decoOf(rv.author_id)} />
+          <span className="review-author">{rv.nickname}</span>
+          <span className="comment-time">{formatTime(rv.created_at)}</span>
+          <Stars value={rv.rating} />
+          {isAdmin && (
+            <button type="button" className="review-del" aria-label="리뷰 삭제" title="리뷰 삭제"
+              onClick={() => removeReview(rv.id)}>✕</button>
+          )}
+        </div>
+        {rv.comment == null
+          ? (rv.comment_len > 0 ? <p className="review-comment blurred" aria-hidden="true">{loremOf(rv.comment_len)}</p> : null)
+          : (rv.comment ? <p className="review-comment">{rv.comment}</p> : null)}
+      </li>
+    )
+  }
   function renderReviews() {
     if (reviewComposeMode) {
       // 천체 망원경으로 이미 열람한 경우엔 "상대가 기다린다"는 안내로 전환
-      const ph = reviewMeta.revealed
+      const ph = extraWriting
+        ? '추억에 남길 리뷰를 하나 더 작성해 주세요'
+        : reviewMeta.revealed
         ? (participants.length > 2
           ? '다른 참여자들이 리뷰를 기다리고 있어요'
           : '상대방이 리뷰를 기다리고 있어요')
@@ -654,7 +714,7 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
       return (
         <div className="review-compose">
           <button type="button" className="review-compose-close" aria-label="닫기" title="닫기"
-            onClick={() => setWritingReview(false)}>✕</button>
+            onClick={() => { setWritingReview(false); setExtraWriting(false) }}>✕</button>
           <StarPicker value={rating} onChange={(v) => { setRating(v); if (reviewErr) setReviewErr('') }} />
           <div className="review-input-wrap">
             <textarea className="review-input" value={reviewComment} ref={reviewInputRef} onFocus={onReviewFocus}
@@ -669,21 +729,11 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
     if (reviews.length === 0) return <p className="comment-empty">아직 작성된 리뷰가 없어요.</p>
     return (
       <ul className="review-list">
-        {reviews.map((rv) => (
-          <li key={rv.author_id} className="review-card">
-            <div className="review-card-head">
-              <MemberAvatarBtn groupId={groupId} userId={rv.author_id} src={rv.avatar_url} name={rv.nickname} size={30} deco={decoOf(rv.author_id)} />
-              <span className="review-author">{rv.nickname}</span>
-              <Stars value={rv.rating} />
-              {isAdmin && (
-                <button type="button" className="review-del" aria-label="리뷰 삭제" title="리뷰 삭제"
-                  onClick={() => removeReview(rv.id)}>✕</button>
-              )}
-            </div>
-            {rv.comment == null
-              ? (rv.comment_len > 0 ? <p className="review-comment blurred" aria-hidden="true">{loremOf(rv.comment_len)}</p> : null)
-              : (rv.comment ? <p className="review-comment">{rv.comment}</p> : null)}
-          </li>
+        {reviewRoots.map((rv) => (
+          <Fragment key={rv.id}>
+            {renderReviewCard(rv)}
+            {(reviewReplies[rv.id] || []).map((x) => renderReviewCard(x, true))}
+          </Fragment>
         ))}
       </ul>
     )
@@ -850,7 +900,11 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
 
       <Modal open={confirmSave} onClose={() => setConfirmSave(false)} title="리뷰 작성">
         <div className="confirm-modal">
-          <p className="confirm-text">리뷰는 작성 후 수정·삭제할 수 없어요.<br />이대로 작성할까요?</p>
+          <p className="confirm-text">
+            {extraWriting
+              ? <>리:리뷰 1 개를 사용해서 리뷰를 추가할까요?<br />추가한 리뷰도 수정·삭제할 수 없어요.</>
+              : <>리뷰는 작성 후 수정·삭제할 수 없어요.<br />이대로 작성할까요?</>}
+          </p>
           <div className="confirm-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setConfirmSave(false)}>취소</button>
             <button type="button" className="btn btn-primary" onClick={doSubmitReview}>작성</button>
@@ -869,6 +923,25 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
             <button type="button" className="btn btn-ghost" onClick={() => setTeleConfirm(null)}>취소</button>
             <button type="button" className="btn btn-primary" disabled={usingTele} onClick={doUseTelescope}>확인</button>
           </div>
+        </div>
+      </Modal>
+
+      <Modal open={rereConfirm} onClose={() => setRereConfirm(false)} title="리:리뷰">
+        <div className="confirm-modal">
+          <p className="confirm-text">리:리뷰를 사용해서 리뷰를 하나 더 작성할까요?</p>
+          <div className="confirm-actions">
+            <button type="button" className="btn btn-ghost" onClick={() => setRereConfirm(false)}>취소</button>
+            <button type="button" className="btn btn-primary" onClick={startExtraReview}>확인</button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={noRereModal} onClose={() => setNoRereModal(false)} title="리:리뷰">
+        <div className="confirm-modal no-tele-modal">
+          <p className="confirm-text">보유하고 있는 리:리뷰가 없어요.</p>
+          <button type="button" className="btn btn-primary btn-block" onClick={() => setNoRereModal(false)}>닫기</button>
+          <button type="button" className="tele-store-link"
+            onClick={() => { setNoRereModal(false); navigate('/store') }}>상점으로 이동 ›</button>
         </div>
       </Modal>
 
@@ -905,6 +978,11 @@ export default function TaskDetail({ taskId: taskIdProp, groupId: groupIdProp, o
               <button type="button" className={`btn review-save-btn ${canWrite ? 'btn-outline-tele' : 'btn-primary'}`}
                 onClick={onPeekClick}>
                 리뷰 엿보기
+              </button>
+            )}
+            {canAddReview && (
+              <button type="button" className="btn btn-primary review-add-btn" onClick={onAddReviewClick}>
+                리뷰 추가하기
               </button>
             )}
           </div>

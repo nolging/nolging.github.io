@@ -1319,6 +1319,7 @@ const GUIDE = {
   bluray:    { name: '블루레이',       emoji: '💿', text: '고화질 영상 링크를 담아 쪽지와 함께 보내요.', canUse: true },
   'polaroid-film': { name: '폴라로이드 필름', emoji: '📷', text: '쪽지에 사진을 첨부해요(장당 필름 1개 소모).\n상대방이 직접 인화할 수 있어요.', canUse: true },
   telescope: { name: '천체 망원경',    emoji: '🔭', text: '흐릿하게 보이는 추억 리뷰가 있을 때 사용해 보세요.', canUse: false },
+  rereview:  { name: '리:리뷰',        emoji: '⭐', text: '추억에 리뷰를 추가할 수 있어요.', canUse: false },
   eraser:    { name: '지우개',         emoji: '🧽', text: '쪽지를 보낼 때 내 이름을 지우고 익명으로 보내 보세요.', canUse: false },
   waterbomb: { name: '물풍선 폭탄',    emoji: '💧', text: '쪽지에 타이머를 설정해서 함께 보내면 펑! 이후에는 읽을 수 없게 돼요.', canUse: false },
   'sticker-grape': { name: '칭찬 포도알',   emoji: '🍇', text: '포도송이 디자인의 스티커판이에요.\n포도알 스무 개를 다 모으면 소원권이 생겨요.', canUse: true },

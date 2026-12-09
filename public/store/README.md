@@ -10,6 +10,7 @@
 | 커플 링 | `couple-ring` | `couple-ring.svg` |
 | 우정 링 | `friend-ring` | `friend-ring.svg` |
 | 천체 망원경 | `telescope` | `telescope.svg` |
+| 리:리뷰 | `rereview` | `rereview.svg` |
 | 지우개 | `eraser` | `eraser.svg` |
 | 카세트 테이프 | `cassette` | `cassette.svg` |
 | 폴라로이드 필름 | `polaroid-film` | `polaroid-film.svg` |

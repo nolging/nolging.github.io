@@ -68,9 +68,20 @@ create table if not exists public.task_reviews (
   comment    text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (task_id, author_id)
+  -- 리:리뷰(rereview) 아이템으로 추가한 리뷰는 본인의 첫 리뷰(root)를 parent 로 가리킨다.
+  parent_id  uuid references public.task_reviews(id) on delete cascade
 );
+alter table public.task_reviews add column if not exists parent_id uuid references public.task_reviews(id) on delete cascade;
+-- 예전 unique (task_id, author_id) 제약 제거 → 첫 리뷰(root)만 1인 1개로 유지(부분 유니크 인덱스).
+do $$ declare c text; begin
+  for c in select conname from pg_constraint
+            where conrelid = 'public.task_reviews'::regclass and contype = 'u' loop
+    execute format('alter table public.task_reviews drop constraint %I', c);
+  end loop;
+end $$;
+create unique index if not exists uq_task_reviews_root on public.task_reviews(task_id, author_id) where parent_id is null;
 create index if not exists idx_task_reviews_task on public.task_reviews(task_id);
+create index if not exists idx_task_reviews_parent on public.task_reviews(parent_id);
 alter table public.task_reviews enable row level security;
 
 -- 본인 리뷰만 직접 조회 가능(그 외 열람은 RPC 경유). 쓰기는 정의자 RPC 로만.

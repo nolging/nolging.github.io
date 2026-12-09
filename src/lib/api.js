@@ -777,6 +777,20 @@ export async function ownsTelescope(userId) {
   return (data?.length || 0) > 0
 }
 
+// 리:리뷰 사용: 이미 리뷰를 남긴 추억에 리뷰 하나 더(본인 첫 리뷰의 답글로 저장)
+export async function submitExtraReview({ taskId, rating, comment }) {
+  const { data, error } = await supabase.rpc('submit_extra_review', {
+    p_task_id: taskId, p_rating: rating, p_comment: comment ?? '',
+  })
+  if (error) {
+    if (error.code === 'PGRST202' || /submit_extra_review/.test(error.message || '')) {
+      throw new Error('리:리뷰 기능이 아직 DB에 설정되지 않았습니다. (submit_extra_review 함수를 먼저 적용해 주세요)')
+    }
+    throw error
+  }
+  return data
+}
+
 // 특정 아이템 보유(미사용) 여부 — 랜덤 퀘스트 '도전' 이동 경로 분기 등에 사용.
 export async function ownsItem(userId, itemId) {
   const { data, error } = await supabase
