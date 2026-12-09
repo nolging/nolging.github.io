@@ -272,6 +272,7 @@ begin
       'comment', case when v_reveal or r.author_id = auth.uid() then r.comment else null end,
       'comment_len', char_length(r.comment) + char_length(regexp_replace(r.comment, '[^가-힣一-鿿ぁ-ゟァ-ヿ]', '', 'g')),
       'is_self', (r.author_id = auth.uid()),
+      'parent_id', r.parent_id,
       'created_at', r.created_at
     ) as obj, r.created_at as ord
     from public.task_reviews r
